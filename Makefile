@@ -114,9 +114,18 @@ IMGUI_OBJ := $(B)/imgui/imgui.o $(B)/imgui/imgui_draw.o $(B)/imgui/imgui_tables.
 ifeq ($(PLATFORM),macos)
 # RENDERER: vulkan (the default: runtime/nvn/vulkan, the Windows / Linux renderer, on MoltenVK - brew install molten-vk
 # vulkan-loader vulkan-headers shaderc) or metal (runtime/nvn/*.m from LAS Recomp, unmaintained; its own B, build/metal).
-SDL      := $(or $(DEPS),/opt/homebrew/opt/sdl3)
-FFMPEG   := $(or $(DEPS),/opt/homebrew/opt/ffmpeg)
-VULKAN   := $(or $(DEPS),/opt/homebrew)
+# An Intel or AMD Mac (docs/macos-x86_64.md) has Homebrew under /usr/local and builds the game code as Windows and Linux do.
+MACARCH  := $(shell uname -m)
+BREW     := $(if $(filter x86_64,$(MACARCH)),/usr/local,/opt/homebrew)
+SDL      := $(or $(DEPS),$(BREW)/opt/sdl3)
+FFMPEG   := $(or $(DEPS),$(BREW)/opt/ffmpeg)
+VULKAN   := $(or $(DEPS),$(BREW))
+ifeq ($(MACARCH),x86_64)
+GENSIMD  := --simd c
+GENARCH  ?= -march=x86-64-v3  # as on Windows: AVX2 + FMA for the lifted FP/SIMD code (checked at startup)
+GENARCH_COMPAT ?= -march=x86-64-v2  # CPUs without them (GAMELIB_ID_COMPAT below)
+GENFLAGS += $(GENARCH)
+endif
 EXE      := $(B)/savagewind
 DEPINC   := -I$(SDL)/include -I$(FFMPEG)/include
 LDFLAGS  := -L$(SDL)/lib -lSDL3 -Wl,-rpath,$(SDL)/lib -L$(FFMPEG)/lib -lavformat -lavcodec -lavutil -lswscale -Wl,-rpath,$(FFMPEG)/lib -lz \

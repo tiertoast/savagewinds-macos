@@ -192,7 +192,13 @@ void plat_print_backtrace(void) {
 static void crash_handler(int sig, siginfo_t *si, void *ctx) {
     ucontext_t *uc = ctx;
     uint64_t fa = (uint64_t)si->si_addr;
+#if defined(__x86_64__)
+    // No link register: the return address on top of the stack (valid at function entry), as linux.c
+    uint64_t pc = uc->uc_mcontext->__ss.__rip, sp = uc->uc_mcontext->__ss.__rsp, lr = 0;
+    if ((sig != SIGSEGV && sig != SIGBUS) || (fa & ~0xFFFull) != (sp & ~0xFFFull)) lr = *(uint64_t *)(uintptr_t)sp;
+#else
     uint64_t pc = uc->uc_mcontext->__ss.__pc, lr = uc->uc_mcontext->__ss.__lr;
+#endif
     if (rt_fault_watch(fa, pc)) return;
     char what[32];
     snprintf(what, sizeof what, "signal %d", sig);
