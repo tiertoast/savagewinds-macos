@@ -27,6 +27,8 @@ bool vk_dlss_available(void) { return dlss_on; }
 bool xess_available(void) { return false; }
 bool xess_usable(void) { return false; }
 bool vk_dlssg_available(void) { return false; }
+static bool moltenvk;
+bool vk_moltenvk(void) { return moltenvk; }
 bool vk_hdr_output(void) { return false; }  // (SDR swapchain: frame_gen_hdr_sdr is false)
 int vk_dlssg_max_mult(void) { return 2; }
 uint64_t plat_now_ns(void) { return 1000000000; }
@@ -52,6 +54,11 @@ static void near(double actual, double expected) {
 }
 
 int main(void) {
+    // Frame generation: AMD FSR 3 on every driver but MoltenVK
+    assert(frame_gen_available(FG_OFF) && frame_gen_available(FG_FSR3) && !frame_gen_available(FG_DLSS));
+    moltenvk = true;
+    assert(frame_gen_available(FG_OFF) && !frame_gen_available(FG_FSR3) && !frame_gen_available(FG_DLSS));
+    moltenvk = false;
     OutScale o;
     output_scale(1280, 800, true, &o);
     near(o.shape, .9);

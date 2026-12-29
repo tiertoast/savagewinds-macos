@@ -777,6 +777,15 @@ test-output-scale: $(B)/test_output_scale
 
 .PHONY: test-output-scale
 
+$(B)/test_macos_thread_stack: tests/test_macos_thread_stack.c runtime/platform.h runtime/platform/macos_compat.h
+	@mkdir -p $(B)
+	$(CC) -O1 -Iruntime -o $@ $<
+
+test-macos-thread-stack: $(B)/test_macos_thread_stack
+	$(B)/test_macos_thread_stack
+
+.PHONY: test-macos-thread-stack
+
 $(B)/test_benchmark: tests/test_benchmark.c runtime/benchmark.c runtime/benchmark.h
 	@mkdir -p $(B)
 	$(CC) -O1 $(OSFLAGS) -Iruntime -o $@ $< -lm

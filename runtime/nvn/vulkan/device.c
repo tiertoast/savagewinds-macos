@@ -4171,6 +4171,8 @@ void vk_wait_idle_for_contexts(void) {
     vkDeviceWaitIdle(g_vk.dev);
 }
 
+bool vk_moltenvk(void) { return g_vk.moltenvk; }  // (output_scale.c)
+
 // The frame generation the player chose (Video > Frame generation, or SAVAGEWIND_FG), whatever the menus: 0 when off
 static int fg_mode(void) {
     static int forced = -2;
@@ -4185,7 +4187,7 @@ static int fg_mode(void) {
     if (dynamic_fg_disabled()) return FG_OFF;
     if (g_vk.moltenvk) {  // (MoltenVK can't keep up with it: about 2 fps, #1432)
         static int warned;
-        if (!warned++) LOG("[fg] frame generation is off on macOS (MoltenVK)\n");
+        if (!warned++) LOG("[fg] frame generation is off on MoltenVK\n");
         return FG_OFF;
     }
     if (mode == FG_DLSS && !frame_gen_available(FG_DLSS)) {

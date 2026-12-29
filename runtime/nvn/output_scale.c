@@ -28,6 +28,9 @@
 #include "../ui/menu.h"
 #include "../window_size.h"  // (winsize_refresh_rate: the display's rate, the dynamic resolution's default target)
 #include "output_scale.h"
+#ifndef SW_METAL
+bool vk_moltenvk(void);  // vulkan/device.c
+#endif
 
 #ifndef SW_METAL
 extern bool vk_dlssg_available(void);
@@ -79,9 +82,8 @@ bool fsr4_offered(void) {
 bool frame_gen_available(int fg) {
 #ifdef SW_METAL
     return fg == FG_OFF;
-#elif defined(__APPLE__)
-    return fg == FG_OFF;  // (MoltenVK: AMD FSR 3 frame generation ran at about 2 fps, #1432)
 #else
+    if (vk_moltenvk()) return fg == FG_OFF;  // (AMD FSR 3 frame generation ran at about 2 fps there, #1432)
     return fg == FG_OFF || fg == FG_FSR3 || (fg == FG_DLSS && vk_dlssg_available());
 #endif
 }

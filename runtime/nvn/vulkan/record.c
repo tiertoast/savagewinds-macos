@@ -305,7 +305,11 @@ void rec_init(void) {
         pthread_t th;
         pthread_attr_t attr;
         pthread_attr_init(&attr);
+#ifdef __APPLE__
+        pthread_attr_setstacksize(&attr, PLAT_THREAD_STACK);  // (NVK compiles its own copy and clear shaders in vkCmd*)
+#else
         pthread_attr_setstacksize(&attr, 1 << 20);
+#endif
         ring_cap = cap;  // (before the thread exists)
         int rc = ring ? pthread_create(&th, &attr, run, NULL) : 0;
         if (rc) {

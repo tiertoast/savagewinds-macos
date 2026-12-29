@@ -10,6 +10,8 @@
 #include "platform/win_compat.h"
 #elif defined(__linux__)
 #include "platform/linux_compat.h"
+#elif defined(__APPLE__)
+#include "platform/macos_compat.h"
 #endif
 
 #ifdef __cplusplus
