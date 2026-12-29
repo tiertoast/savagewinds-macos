@@ -1,7 +1,7 @@
 # Savage Wind on an Intel or AMD Mac (x86-64)
 
-Status: the program builds, links and passes the processor tests below. It has not been run on a graphics card yet, nor
-with the game's code. Upstream supports Apple Silicon only ([macos.md](macos.md)); this is the fork's own work.
+Status: the program and the game code (1.9.0) build, link and pass the processor tests below, and the game starts up to
+the point where it needs a window. It has not been run on a graphics card yet. Upstream supports Apple Silicon only ([macos.md](macos.md)); this is the fork's own work.
 
 ## Building
 
@@ -13,6 +13,17 @@ the Mac:
 
 `DEPS` must be an absolute path: the program looks for the libraries there. The script only makes links. Without `DEPS`
 the Makefile takes Homebrew's `/usr/local`. `make gen` needs `tools/venv` with `lz4`, `capstone` and `unicorn`.
+
+## Game files
+
+`SAVAGEWIND_DATA_ROOT` keeps the game files, saves and caches in a folder of their own, outside the checkout. With it the
+program doesn't pick the system's compiler by itself:
+
+    export SAVAGEWIND_DATA_ROOT=<folder> SAVAGEWIND_CC=/usr/bin/clang
+    build/savagewind settings set precompile_shaders 0
+    SAVAGEWIND_PRECOMPILE_NO_PIPELINES=1 build/savagewind setup <file.nup>
+
+The last two keep the setup off the graphics card, which it otherwise opens before it looks at the files.
 
 ## What differs from Apple Silicon
 
@@ -27,5 +38,6 @@ the Makefile takes Homebrew's `/usr/local`. `make gen` needs `tools/venv` with `
 
     python3 tools/test_simd.py --cflags=-march=x86-64-v3    # and with --locals, and with --fpnative
     make DEPS=$PWD/build/deps-x86_64 test-macos-thread-stack
+    python3 tools/test_lift.py <exefs>/main 0x7000000000 6000    # and with --locals; needs your own game files
 
 Some `make test-*` targets are written for Linux's linker and system calls and do not build on a Mac.
